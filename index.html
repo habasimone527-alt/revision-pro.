@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>REVISION PRO</title>
+<meta name="description" content="Gestionnaire intelligent de révisions scolaires. Study Smarter, Achieve More.">
+<meta name="theme-color" content="#0b1b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--ink:#0b1b3a;--mut:#64708a;--navy:#0b1b3a;--g:#18b26b;--gl:#e3f7ec;--bd:#e3e8f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070f22;--card:#101d3a;--ink:#eef2fb;--mut:#93a0bd;--g:#2ed48a;--gl:#12392f;--bd:#1d2d52}}
+:root[data-theme=dark]{--bg:#070f22;--card:#101d3a;--ink:#eef2fb;--mut:#93a0bd;--g:#2ed48a;--gl:#12392f;--bd:#1d2d52}
+*{box-sizing:border-box;margin:0}html,body{background:var(--bg)}
+body{font:15px/1.4 system-ui,sans-serif;color:var(--ink);padding-bottom:90px}
+header{background:var(--navy);color:#fff;padding:18px 18px 24px;border-radius:0 0 26px 26px}
+header h1{font-size:21px;letter-spacing:1px}header small{opacity:.75}
+main{padding:14px;max-width:640px;margin:auto}
+.c{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #0b1b3a18;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k b{display:block;font-size:22px}.k span,.m{color:var(--mut);font-size:12px}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--g);transition:width .5s}
+button,input,select,textarea{font:inherit;color:inherit}
+.b{background:var(--g);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:600}.b.o{background:var(--gl);color:var(--g)}.b.d{background:#fde8e8;color:#d33}
+.ic{background:none;border:0;font-size:16px;padding:4px 6px;color:var(--ink)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;border:0;padding:9px 0;color:var(--mut);font-size:11px}nav button.a{color:var(--g);font-weight:700}nav svg{display:block;margin:0 auto 2px}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.f{flex:1;min-width:0}
+.cb{width:22px;height:22px;accent-color:var(--g);flex:none}
+.tag{font-size:11px;background:var(--gl);color:var(--g);padding:2px 8px;border-radius:9px;white-space:nowrap}
+h2{font-size:17px;margin:2px 0 8px}.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:9}.sheet>div{background:var(--card);width:100%;max-width:640px;margin:auto;border-radius:22px 22px 0 0;padding:18px;max-height:88vh;overflow:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+label{display:block;font-size:12px;color:var(--mut);margin-top:10px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}input[type=checkbox]{width:22px;padding:0}
+.tm{font-size:60px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.ch{display:flex;gap:6px;height:160px}.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.col div{flex:1;width:100%;display:flex;align-items:flex-end;min-height:0}.col i{width:100%;background:var(--g);border-radius:6px 6px 0 0;min-height:2px;transition:height .5s}.col small{font-size:10px;color:var(--mut)}
+.ts{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border:1px solid var(--g);padding:10px 16px;border-radius:14px;z-index:20;max-width:90%;text-align:center}
+.done{text-decoration:line-through;opacity:.55}
+</style></head><body><div id="app"></div><script>
+const $=s=>document.querySelector(s),K='revisionpro_v1',IV=[1,3,7,14,30],COL=['#18b26b','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#06b6d4','#ef4444'];
+const iso=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>iso(new Date()),add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const fm=m=>m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min';
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const def=()=>({subs:[],exams:[],plan:{},log:{},xp:0,bd:[],set:{goal:60,avail:90,work:25,brk:5}});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=Object.assign(def(),S||{});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}chk()};
+const parts=()=>S.subs.flatMap(s=>s.ch.flatMap(c=>c.p.map(p=>({p,c,s})))),findP=id=>parts().find(x=>x.p.id==id);
+const pct=a=>a.length?Math.round(a.filter(x=>x.p.done).length/a.length*100):0,chDone=c=>c.p.length>0&&c.p.every(p=>p.done);
+const L=d=>S.log[d]||(S.log[d]={min:0,n:0,sub:{},ps:{}}),cost=p=>15+p.diff*10,lv=()=>Math.floor(S.xp/100)+1;
+const totMin=()=>Object.values(S.log).reduce((n,l)=>n+l.min,0),totN=()=>Object.values(S.log).reduce((n,l)=>n+l.n,0);
+const streak=()=>{let d=today(),n=0;const a=x=>{const l=S.log[x];return l&&(l.min>0||l.n>0)};if(!a(d))d=add(d,-1);while(a(d)){n++;d=add(d,-1)}return n};
+const B=[['a','Premier pas','1 partie terminée',()=>totN()>=1],['b','Studieux','10 parties terminées',()=>totN()>=10],['c','Machine','50 parties terminées',()=>totN()>=50],['d','Régulier','3 jours de suite',()=>streak()>=3],['e','Semaine parfaite','7 jours de suite',()=>streak()>=7],['f','Marathonien','30 jours de suite',()=>streak()>=30],['g','Concentré','5 h de concentration',()=>totMin()>=300],['h','Organisé','3 matières créées',()=>S.subs.length>=3],['i','Prêt pour l’examen','1 examen ajouté',()=>S.exams.length>=1],['j','Niveau 5','Atteindre le niveau 5',()=>lv()>=5]];
+const TIT=['Débutant','Apprenti','Studieux','Expert','Maître','Légende'];
+function chk(){B.forEach(b=>{if(!S.bd.includes(b[0])&&b[3]()){S.bd.push(b[0]);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}toast('🏅 Badge : '+b[1])}})}
+function toast(t){const e=document.createElement('div');e.className='ts';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function modal(h){const e=document.createElement('div');e.className='sheet';e.innerHTML='<div>'+h+'</div>';e.onclick=v=>{if(v.target==e)e.remove()};document.body.append(e);return e}
+function sheet(t,F,ok){const e=modal(`<h2>${esc(t)}</h2>${F.map(f=>`<label>${f.l}${f.t=='s'?`<select id="f_${f.k}">${f.o.map(o=>`<option value="${o[0]}" ${o[0]==f.v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t=='a'?`<textarea id="f_${f.k}" rows="4">${esc(f.v)}</textarea>`:`<input id="f_${f.k}" type="${f.t||'text'}" value="${esc(f.v)}">`}</label>`).join('')}<div class="row" style="margin-top:16px"><button class="b o f" id="x">Annuler</button><button class="b f" id="o">OK</button></div>`);
+e.querySelector('#x').onclick=()=>e.remove();e.querySelector('#o').onclick=()=>{const v={};F.forEach(f=>v[f.k]=e.querySelector('#f_'+f.k).value);if(ok(v)!==false){e.remove();save();render()}}}
+const DO=[[1,'Facile'],[2,'Moyen'],[3,'Difficile']],DL=['','Facile','Moyen','Difficile'];
+/* Matières */
+function addS(){sheet('Nouvelle matière',[{k:'n',l:'Nom',v:''},{k:'d',l:'Difficulté',t:'s',o:DO,v:2},{k:'t',l:'Notes personnelles',t:'a',v:''}],v=>{if(!v.n.trim())return false;S.subs.push({id:uid(),name:v.n.trim(),diff:+v.d,notes:v.t,col:COL[S.subs.length%COL.length],ch:[]})})}
+function editS(id){const s=S.subs.find(x=>x.id==id);sheet('Modifier la matière',[{k:'n',l:'Nom',v:s.name},{k:'d',l:'Difficulté',t:'s',o:DO,v:s.diff},{k:'t',l:'Notes personnelles',t:'a',v:s.notes}],v=>{if(!v.n.trim())return false;s.name=v.n.trim();s.diff=+v.d;s.notes=v.t})}
+function delS(id){sheet('Supprimer cette matière et tout son contenu ?',[],()=>{S.subs=S.subs.filter(x=>x.id!=id);S.exams=S.exams.filter(e=>e.sid!=id);SID=null})}
+const gs=id=>S.subs.find(x=>x.id==id),gc=(s,c)=>gs(s).ch.find(x=>x.id==c);
+function addC(sid){sheet('Nouveau chapitre',[{k:'n',l:'Nom du chapitre',v:''}],v=>{if(!v.n.trim())return false;gs(sid).ch.push({id:uid(),name:v.n.trim(),p:[]})})}
+function editC(sid,cid){const c=gc(sid,cid);sheet('Modifier le chapitre',[{k:'n',l:'Nom',v:c.name}],v=>{if(!v.n.trim())return false;c.name=v.n.trim()})}
+function delC(sid,cid){sheet('Supprimer ce chapitre ?',[],()=>{const s=gs(sid);s.ch=s.ch.filter(c=>c.id!=cid)})}
+function addP(sid,cid){const s=gs(sid);sheet('Nouvelles parties',[{k:'n',l:'Une partie par ligne',t:'a',v:''},{k:'d',l:'Difficulté',t:'s',o:DO,v:s.diff}],v=>{const a=v.n.split('\n').map(x=>x.trim()).filter(Boolean);if(!a.length)return false;a.forEach(n=>gc(sid,cid).p.push({id:uid(),name:n,diff:+v.d,note:'',done:false}))})}
+function editP(id){const p=findP(id).p;sheet('Modifier la partie',[{k:'n',l:'Nom',v:p.name},{k:'d',l:'Difficulté',t:'s',o:DO,v:p.diff},{k:'t',l:'Notes personnelles',t:'a',v:p.note}],v=>{if(!v.n.trim())return false;p.name=v.n.trim();p.diff=+v.d;p.note=v.t})}
+function delP(id){sheet('Supprimer cette partie ?',[],()=>{const x=findP(id);x.c.p=x.c.p.filter(p=>p.id!=id)})}
+/* Révision espacée */
+function tog(id){const p=findP(id).p;if(p.last==today())undo(id);else if(p.done){p.done=false;p.next=null;p.step=0;save();render()}else rate(id,9)}
+function rate(id,l){const x=findP(id),p=x.p,t=today();p.prev={done:p.done,step:p.step,next:p.next};const s0=p.step||0;p.step=l==9?0:Math.min(4,[s0+2,s0+1,0][l]);p.done=true;p.last=t;p.next=add(t,IV[p.step]);const g=L(t);g.n++;g.ps[x.s.id]=(g.ps[x.s.id]||0)+1;S.xp+=10;save();render();toast('Prochaine révision : '+fd(p.next))}
+function undo(id){const x=findP(id),p=x.p,t=today();if(p.prev){p.done=p.prev.done;p.step=p.prev.step;p.next=p.prev.next}p.last=null;p.prev=null;const g=S.log[t];if(g){g.n=Math.max(0,g.n-1);g.ps[x.s.id]=Math.max(0,(g.ps[x.s.id]||0)-1)}S.xp=Math.max(0,S.xp-10);save();render()}
+function rs(id){const p=findP(id).p,s0=p.step||0,n=[s0+2,s0+1,0].map(i=>IV[Math.min(4,i)]);const e=modal(`<h2>Comment était cette révision ?</h2><p class="m" style="margin-bottom:10px">La prochaine date dépend de ta maîtrise.</p>${['Facile','Moyen','Difficile'].map((t,l)=>`<button class="b${l?' o':''}" style="width:100%;margin-bottom:8px" onclick="rate('${id}',${l});this.closest('.sheet').remove()">${t} — dans ${n[l]} jour${n[l]>1?'s':''}</button>`).join('')}`)}
+function tasks(){const t=today(),ids=new Set();Object.keys(S.plan).filter(d=>d<=t).forEach(d=>S.plan[d].forEach(id=>{const x=findP(id);if(x&&(!x.p.done||x.p.last==t))ids.add(id)}));parts().forEach(x=>{if((x.p.done&&x.p.next&&x.p.next<=t)||x.p.last==t)ids.add(x.p.id)});return[...ids].map(findP).filter(Boolean).sort((a,b)=>(a.p.last==t)-(b.p.last==t))}
+/* Planning */
+function gen(){const t=today();const pend=parts().filter(x=>!x.p.done).map(x=>{const ex=S.exams.filter(e=>e.sid==x.s.id&&e.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0];return{p:x.p,sc:x.p.diff*2+(ex?40/Math.max(1,diff(t,ex.date)):0)}}).sort((a,b)=>b.sc-a.sc);
+Object.keys(S.plan).forEach(d=>{if(d>=t)delete S.plan[d]});let day=0,used=0;for(const x of pend){const c=cost(x.p);if(used+c>S.set.avail&&used>0){day++;used=0}if(day>=60)break;const d=add(t,day);(S.plan[d]=S.plan[d]||[]).push(x.p.id);used+=c}save();render();toast(pend.length?'Planning généré':'Rien à planifier')}
+function addPl(d){const pl=S.plan[d]||[],o=parts().filter(x=>!x.p.done&&!pl.includes(x.p.id)).map(x=>[x.p.id,x.s.name+' · '+x.p.name]);if(!o.length)return toast('Aucune partie à ajouter');sheet('Ajouter au '+fd(d),[{k:'p',l:'Partie',t:'s',o,v:''}],v=>{(S.plan[d]=S.plan[d]||[]).push(v.p)})}
+function mvPl(d,id,k){const n=add(d,k);if(n<today())return;S.plan[d]=S.plan[d].filter(i=>i!=id);(S.plan[n]=S.plan[n]||[]).push(id);save();render()}
+function rmPl(d,id){S.plan[d]=S.plan[d].filter(i=>i!=id);save();render()}
+/* Examens */
+function exF(e){return[{k:'n',l:'Nom de l’examen',v:e?e.name:''},{k:'s',l:'Matière',t:'s',o:[['','—'],...S.subs.map(s=>[s.id,s.name])],v:e?e.sid:''},{k:'d',l:'Date',t:'date',v:e?e.date:today()}]}
+function addE(){sheet('Nouvel examen',exF(),v=>{if(!v.n.trim()||!v.d)return false;S.exams.push({id:uid(),name:v.n.trim(),sid:v.s,date:v.d})})}
+function editE(id){const e=S.exams.find(x=>x.id==id);sheet('Modifier l’examen',exF(e),v=>{if(!v.n.trim()||!v.d)return false;e.name=v.n.trim();e.sid=v.s;e.date=v.d})}
+function delE(id){sheet('Supprimer cet examen ?',[],()=>{S.exams=S.exams.filter(e=>e.id!=id)})}
+const cd=d=>{const n=diff(today(),d);return n<0?'Terminé':n==0?'Aujourd’hui !':'J-'+n}
+/* Réglages & sauvegarde */
+function sett(){const s=S.set;sheet('Réglages',[{k:'g',l:'Objectif quotidien (min de concentration)',t:'number',v:s.goal},{k:'a',l:'Temps disponible par jour (min)',t:'number',v:s.avail},{k:'w',l:'Durée de travail (min)',t:'number',v:s.work},{k:'b',l:'Durée de pause (min)',t:'number',v:s.brk}],v=>{S.set={goal:Math.max(5,+v.g||60),avail:Math.max(15,+v.a||90),work:Math.max(1,+v.w||25),brk:Math.max(1,+v.b||5)};if(!T.run)T.left=null})}
+function cp(){const e=$('#ex');e.select();try{navigator.clipboard.writeText(e.value)}catch(x){document.execCommand('copy')}toast('Sauvegarde copiée')}
+function imp(){try{const o=JSON.parse($('#im').value);if(!Array.isArray(o.subs))throw 0;sheet('Remplacer toutes les données actuelles ?',[],()=>{S=Object.assign(def(),o)})}catch(e){toast('Sauvegarde invalide')}}
+function wipe(){sheet('Tout effacer définitivement ?',[],()=>{S=def()})}
+/* Minuteur */
+let T={ph:'w',left:null,run:false,end:0,t0:0,acc:0,sid:''},iv;const dur=()=>(T.ph=='w'?S.set.work:S.set.brk)*60;
+function addMin(m){const g=L(today());g.min+=m;if(T.sid)g.sub[T.sid]=(g.sub[T.sid]||0)+m;S.xp+=m;save()}
+function commit(){if(T.ph=='w'&&T.run){T.acc+=(Date.now()-T.t0)/1000;T.t0=Date.now();const m=Math.floor(T.acc/60);if(m){addMin(m);T.acc-=m*60}}}
+function flush(){commit();const m=Math.round(T.acc/60);if(m)addMin(m);T.acc=0}
+function tick(){if(!T.run)return;const l=Math.max(0,Math.round((T.end-Date.now())/1000));T.left=l;commit();const e=$('#tm');if(e){e.textContent=mmss(l);$('#tb').style.width=(1-l/dur())*100+'%'}if(l<=0)fin()}
+function start(){if(T.left==null)T.left=dur();T.run=true;T.end=Date.now()+T.left*1000;T.t0=Date.now();clearInterval(iv);iv=setInterval(tick,500);render()}
+function pause(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));commit();T.run=false;clearInterval(iv);render()}
+function nxt(){flush();T.run=false;clearInterval(iv);T.left=null}
+function fin(){nxt();T.ph=T.ph=='w'?'b':'w';try{navigator.vibrate(300)}catch(e){}toast(T.ph=='b'?'Bravo ! Place à la pause 😌':'Pause finie, on reprend 💪');render()}
+function skip(){nxt();T.ph=T.ph=='w'?'b':'w';render()}function rst(){nxt();render()}
+/* Vues */
+let V='home',SID=null,ST='sub',SM='min';
+const ring=p=>`<svg width="96" height="96" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="3"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--g)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${p} 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray .6s"/><text x="18" y="20.6" text-anchor="middle" font-size="8" font-weight="700" fill="var(--ink)">${p}%</text></svg>`;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`,empty=(t,b)=>`<div class="c m" style="text-align:center;padding:26px">${t}${b||''}</div>`;
+function home(){const a=parts(),t=today(),l=S.log[t]||{min:0,n:0},p=pct(a),nc=S.subs.reduce((n,s)=>n+s.ch.length,0),dc=S.subs.reduce((n,s)=>n+s.ch.filter(chDone).length,0),gp=Math.min(100,Math.round(l.min/S.set.goal*100)),ex=S.exams.filter(e=>e.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0],td=tasks(),rest=td.filter(x=>x.p.last!=t).length,k=(v,t)=>`<div class="c k" style="margin:0"><b>${v}</b><span>${t}</span></div>`;
+return`<div class="c row"><div class="f"><h2>Progression générale</h2><span class="m">${a.filter(x=>x.p.done).length} / ${a.length} parties terminées</span><div style="margin-top:6px"><span class="tag">Niveau ${lv()} · ${TIT[Math.min(5,lv()-1)]}</span></div></div>${ring(p)}</div>
+<div class="g2" style="margin-bottom:12px">${k(S.subs.length,'Matières')}${k(nc,'Chapitres')}${k(dc,'Chapitres terminés')}${k(nc-dc,'Chapitres restants')}${k(fm(totMin()),'Concentration totale')}${k('🔥 '+streak(),'Jours de suite')}</div>
+<div class="c"><div class="row sp"><b>Objectif du jour</b><span class="m">${l.min} / ${S.set.goal} min</span></div>${bar(gp)}<div class="row sp"><span class="m">${rest?rest+' tâche(s) à faire':'Tout est fait ✨'}</span><button class="b o" onclick="go('today')">Voir</button></div></div>
+${ex?`<div class="c row sp"><div><b>${esc(ex.name)}</b><br><span class="m">${fd(ex.date)}</span></div><span class="tag" style="font-size:16px;padding:6px 12px">${cd(ex.date)}</span></div>`:''}
+${S.subs.length?'':empty('Commence par créer ta première matière.','<br><br><button class="b" onclick="go(\'subj\');addS()">Ajouter une matière</button>')}`}
+function subj(){if(SID){const s=gs(SID);if(!s){SID=null}else return subjD(s)}
+return`<div class="row sp"><h2>Mes matières</h2><button class="b" onclick="addS()">＋ Matière</button></div>`+(S.subs.length?S.subs.map(s=>{const a=parts().filter(x=>x.s.id==s.id),p=pct(a);return`<div class="c" onclick="SID='${s.id}';render()"><div class="row"><span class="dot" style="background:${s.col}"></span><b class="f">${esc(s.name)}</b><span class="tag">${DL[s.diff]}</span><b>${p}%</b></div>${bar(p)}<span class="m">${a.filter(x=>x.p.done).length}/${a.length} parties · ${s.ch.length} chapitre(s)</span></div>`}).join(''):empty('Aucune matière pour le moment.'))}
+function subjD(s){const a=parts().filter(x=>x.s.id==s.id);return`<div class="row"><button class="ic" onclick="SID=null;render()">←</button><h2 class="f" style="margin:0">${esc(s.name)}</h2><button class="ic" onclick="editS('${s.id}')">✏️</button><button class="ic" onclick="delS('${s.id}')">🗑️</button></div>
+<div class="c" style="margin-top:10px"><div class="row sp"><span class="tag">${DL[s.diff]}</span><b>${pct(a)}%</b></div>${bar(pct(a))}${s.notes?`<p class="m" style="white-space:pre-wrap">${esc(s.notes)}</p>`:''}</div>
+${s.ch.map(c=>`<div class="c"><div class="row"><b class="f">${esc(c.name)}</b><span class="m">${c.p.filter(p=>p.done).length}/${c.p.length}</span><button class="ic" onclick="addP('${s.id}','${c.id}')">＋</button><button class="ic" onclick="editC('${s.id}','${c.id}')">✏️</button><button class="ic" onclick="delC('${s.id}','${c.id}')">🗑️</button></div>${c.p.map(p=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--bd)"><input type="checkbox" class="cb" ${p.done?'checked':''} onchange="this.checked=!this.checked;tog('${p.id}')"><div class="f"><span class="${p.done?'done':''}">${esc(p.name)}</span>${p.note?`<br><span class="m">📝 ${esc(p.note)}</span>`:''}${p.done&&p.next?`<br><span class="m">Révision : ${fd(p.next)}</span>`:''}</div><span class="tag">${DL[p.diff]}</span><button class="ic" onclick="editP('${p.id}')">✏️</button><button class="ic" onclick="delP('${p.id}')">🗑️</button></div>`).join('')||'<p class="m">Aucune partie.</p>'}</div>`).join('')}
+<button class="b o" style="width:100%" onclick="addC('${s.id}')">＋ Ajouter un chapitre</button>`}
+function todayV(){const t=today(),a=tasks(),d=a.filter(x=>x.p.last==t).length;return`<div class="c"><div class="row sp"><b>Aujourd’hui · ${fd(t)}</b><span class="m">${d}/${a.length}</span></div>${bar(a.length?Math.round(d/a.length*100):0)}</div>`+(a.length?a.map(x=>{const p=x.p,rv=p.done&&p.last!=t;return`<div class="c row"><input type="checkbox" class="cb" ${p.last==t?'checked':''} onchange="this.checked=!this.checked;p_('${p.id}')"><span class="dot" style="background:${x.s.col}"></span><div class="f"><div class="${p.last==t?'done':''}">${esc(p.name)}</div><span class="m">${esc(x.s.name)} · ${esc(x.c.name)}</span></div><span class="tag">${rv?'Révision':'À apprendre'}</span></div>`}).join(''):empty('Aucune tâche prévue aujourd’hui.','<br><br><button class="b" onclick="go(\'plan\')">Ouvrir le planning</button>'))}
+function p_(id){const p=findP(id).p;if(p.last==today())undo(id);else rs(id)}
+function focus(){const w=T.ph=='w',l=T.left??dur(),g=S.log[today()]||{min:0};return`<div class="c" style="text-align:center"><span class="tag">${w?'Travail':'Pause'}</span><div class="tm" id="tm">${mmss(l)}</div><div class="bar"><i id="tb" style="width:${(1-l/dur())*100}%"></i></div>
+<label style="text-align:left">Matière travaillée (facultatif)</label><select onchange="T.sid=this.value"><option value="">—</option>${S.subs.map(s=>`<option value="${s.id}" ${T.sid==s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+<div class="row" style="margin-top:14px"><button class="b f" onclick="${T.run?'pause()':'start()'}">${T.run?'Pause':T.left!=null?'Reprendre':'Démarrer'}</button><button class="b o" onclick="skip()">Passer</button><button class="b o" onclick="rst()">↺</button></div></div>
+<div class="c row sp"><div><b>${g.min} min aujourd’hui</b><br><span class="m">Travail ${S.set.work} min · Pause ${S.set.brk} min · Objectif ${S.set.goal} min</span></div><button class="b o" onclick="sett()">Régler</button></div>`}
+function more(){const r=(v,i,t,d)=>`<div class="c row" onclick="go('${v}')"><span style="font-size:24px">${i}</span><div class="f"><b>${t}</b><br><span class="m">${d}</span></div>›</div>`;return r('plan','🗓️','Planning intelligent','Programme automatique et modifiable')+r('stats','📊','Statistiques','Progression, temps, parties')+r('exams','🎯','Examens','Compte à rebours')+r('badges','🏅','Succès & récompenses','XP, badges, niveaux')+r('backup','💾','Sauvegarde','Exporter et restaurer')+`<div class="c row" onclick="sett()"><span style="font-size:24px">⚙️</span><div class="f"><b>Réglages</b><br><span class="m">Objectif, temps disponible, minuteur</span></div>›</div>`}
+function plan(){const t=today(),days=Array.from({length:14},(_,i)=>add(t,i)),pend=parts().filter(x=>!x.p.done).length,rv={};parts().forEach(x=>{if(x.p.done&&x.p.next>t&&x.p.next<=add(t,14))rv[x.p.next]=(rv[x.p.next]||0)+1});
+return`<div class="c row sp"><div><b>${pend} partie(s) à apprendre</b><br><span class="m">${S.set.avail} min disponibles / jour</span></div><button class="b" onclick="gen()">⚡ Générer</button></div>`+days.map(d=>{const a=(S.plan[d]||[]).map(findP).filter(Boolean),m=a.reduce((n,x)=>n+cost(x.p),0);return`<div class="c"><div class="row sp"><b>${fd(d)}</b><span class="m">${m?m+' min':'Libre'}${rv[d]?' · '+rv[d]+' révision(s)':''}</span><button class="ic" onclick="addPl('${d}')">＋</button></div>${a.map(x=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--bd)"><span class="dot" style="background:${x.s.col}"></span><div class="f"><span class="${x.p.done?'done':''}">${esc(x.p.name)}</span><br><span class="m">${esc(x.s.name)} · ${cost(x.p)} min</span></div>${d>t?`<button class="ic" onclick="mvPl('${d}','${x.p.id}',-1)">◀</button>`:''}<button class="ic" onclick="mvPl('${d}','${x.p.id}',1)">▶</button><button class="ic" onclick="rmPl('${d}','${x.p.id}')">✕</button></div>`).join('')}</div>`}).join('')}
+function bars(v,l){const mx=Math.max(1,...v);return`<div class="ch">${v.map((x,i)=>`<div class="col"><small>${x||''}</small><div><i style="height:${x/mx*100}%"></i></div><small>${l[i]}</small></div>`).join('')}</div>`}
+function stats(){const t=today(),pr=(k,n)=>`<button class="b${ST==k?'':' o'} f" onclick="ST='${k}';render()">${n}</button>`,mp=(k,n)=>`<button class="b${SM==k?'':' o'} f" onclick="SM='${k}';render()">${n}</button>`;let h=`<div class="row" style="margin-bottom:10px">${pr('sub','Matières')}${pr('wk','Semaine')}${pr('mo','Mois')}</div>`;
+if(ST=='sub')h+=S.subs.length?S.subs.map(s=>{const a=parts().filter(x=>x.s.id==s.id),p=pct(a),m=Object.values(S.log).reduce((n,l)=>n+(l.sub[s.id]||0),0);return`<div class="c"><div class="row sp"><b>${esc(s.name)}</b><b>${p}%</b></div>${bar(p)}<span class="m">${a.filter(x=>x.p.done).length}/${a.length} parties · ${fm(m)} de concentration</span></div>`}).join(''):empty('Pas encore de données.');
+else{h+=`<div class="row" style="margin-bottom:10px">${mp('min','Temps (min)')}${mp('n','Parties')}</div>`;const f=l=>l?l[SM]:0;let v,lb;if(ST=='wk'){const ds=Array.from({length:7},(_,i)=>add(t,i-6));v=ds.map(d=>f(S.log[d]));lb=ds.map(d=>'DLMMJVS'[new Date(d+'T12:00').getDay()])}else{const ms=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d});v=ms.map(d=>{const k=iso(d).slice(0,7);return Object.keys(S.log).filter(x=>x.startsWith(k)).reduce((n,x)=>n+f(S.log[x]),0)});lb=ms.map(d=>d.toLocaleDateString('fr-FR',{month:'short'}))}h+=`<div class="c">${bars(v,lb)}<p class="m" style="margin-top:8px">Total : ${SM=='min'?fm(v.reduce((a,b)=>a+b,0)):v.reduce((a,b)=>a+b,0)+' partie(s)'}</p></div>`}return h}
+function exams(){const a=[...S.exams].sort((x,y)=>x.date<y.date?-1:1);return`<button class="b" style="width:100%;margin-bottom:12px" onclick="addE()">＋ Ajouter un examen</button>`+(a.length?a.map(e=>{const s=gs(e.sid);return`<div class="c row"><span class="tag" style="font-size:15px;padding:8px 10px">${cd(e.date)}</span><div class="f"><b>${esc(e.name)}</b><br><span class="m">${fd(e.date)}${s?' · '+esc(s.name):''}</span></div><button class="ic" onclick="editE('${e.id}')">✏️</button><button class="ic" onclick="delE('${e.id}')">🗑️</button></div>`}).join(''):empty('Aucun examen enregistré.'))}
+function badges(){const l=lv(),xp=S.xp%100;return`<div class="c"><div class="row sp"><b>Niveau ${l} · ${TIT[Math.min(5,l-1)]}</b><span class="m">${S.xp} XP</span></div>${bar(xp)}<span class="m">${100-xp} XP avant le niveau suivant · 10 XP par partie, 1 XP par minute</span></div><div class="g2">${B.map(b=>{const o=S.bd.includes(b[0]);return`<div class="c" style="margin:0;${o?'':'opacity:.45'}"><div style="font-size:26px">${o?'🏅':'🔒'}</div><b>${b[1]}</b><br><span class="m">${b[2]}</span></div>`}).join('')}</div>`}
+function backup(){return`<div class="c"><h2>Exporter</h2><p class="m" style="margin-bottom:8px">Les données sont enregistrées sur ton appareil. Copie ce texte et garde-le en sécurité.</p><textarea id="ex" rows="5" readonly>${esc(JSON.stringify(S))}</textarea><button class="b" style="margin-top:8px" onclick="cp()">Copier la sauvegarde</button></div><div class="c"><h2>Restaurer</h2><textarea id="im" rows="5" placeholder="Colle ici une sauvegarde"></textarea><button class="b o" style="margin-top:8px" onclick="imp()">Restaurer</button></div><div class="c"><button class="b d" onclick="wipe()">Effacer toutes les données</button></div>`}
+const PG={home,subj,today:todayV,focus,more,plan,stats,exams,badges,backup},TI={subj:'Matières',today:'Aujourd’hui',focus:'Mode concentration',more:'Plus',plan:'Planning intelligent',stats:'Statistiques',exams:'Examens',badges:'Succès',backup:'Sauvegarde'};
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',subj:'<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 20V8"/>',today:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>'},NV=[['home','Accueil'],['subj','Matières'],['today','Aujourd’hui'],['focus','Focus'],['more','Plus']];
+function go(v){V=v;SID=null;render();scrollTo(0,0)}
+function render(){const sub=['plan','stats','exams','badges','backup'].includes(V),act=sub?'more':V;
+$('#app').innerHTML=`<header><h1>REVISION PRO</h1><small>${V=='home'?'Study Smarter, Achieve More.':TI[V]}</small></header><main>${sub?'<button class="ic" style="margin-bottom:6px" onclick="go(\'more\')">← Plus</button>':''}${PG[V]()}</main><nav>${NV.map(n=>`<button class="${act==n[0]?'a':''}" onclick="go('${n[0]}')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n[0]]}</svg>${n[1]}</button>`).join('')}</nav>`}
+render();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
